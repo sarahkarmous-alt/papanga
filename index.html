@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Speech Practice Study</title>
+  <link rel="icon" href="img/papagan_happy.png">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <div class="brand"><img src="img/papagan_happy.png" alt="" class="brand-icon"><h1>Speech Repair Assistant</h1></div>
+  <div id="hud" class="hud hidden" aria-label="Your progress"></div>
+  <div class="row tight">
+    <span id="micState" class="pill">Mic: off</span>
+    <div class="meter" aria-hidden="true"><div id="meterFill"></div><div id="meterThr"></div></div>
+    <span id="engine" class="pill muted">engine: ?</span>
+  </div>
+</header>
+
+<main>
+  <!-- SETUP (experimenter) -->
+  <section id="setup" class="card">
+    <div class="setup-head">
+      <img src="img/papagan_wave.png" alt="Papağan, the parrot mascot" class="papagan hero">
+      <div>
+        <h2>Ahoy! Let's set up your practice</h2>
+        <p class="muted">Papağan helps you practise English pronunciation, one sentence at a time.</p>
+      </div>
+    </div>
+    <label>Participant code (no names) <input id="pid" value="P01" maxlength="16"></label>
+    <label>Session type
+      <select id="sessionType">
+        <option value="free">Free practice: lessons, grades and rewards</option>
+        <option value="study">Study: 4 blocks, counterbalanced conditions</option>
+      </select>
+    </label>
+    <label>Turn-taking
+      <select id="turnMode">
+        <option value="handsfree">Hands-free: the microphone detects when you start and stop speaking</option>
+        <option value="ptt">Push-to-talk: hold Space (backup mode)</option>
+      </select>
+    </label>
+    <label>Microphone <select id="micSelect"><option value="">Default microphone</option></select></label>
+    <label>Model voice <select id="voiceSelect"><option value="auto">Auto: matches your voice range</option></select>
+      <button type="button" id="btnTestVoice">🔊 Test voice</button></label>
+    <label class="consent"><input type="checkbox" id="motivationOn" checked>
+      Motivation features: Papağan, XP, streaks, badges, lesson grades and sharing.
+      (Recommended off for the study blocks, so all conditions look the same.)</label>
+    <label class="consent"><input type="checkbox" id="voiceConsent">
+      Optional: “Model in my voice”. The participant agrees that their warm-up recordings are used to make a
+      copy of their voice on this laptop. It is used only to read the practice sentences back to them, and it is
+      deleted when the session ends. (Needs the voice service; leave off if unsure.)</label>
+    <p id="orderPreview" class="muted"></p>
+    <div class="steps">
+      <button id="btnCalibrate">1. Check the room (stay quiet 2 s)</button>
+      <button id="btnVoiceCheck" disabled>2. Voice check (say one sentence)</button>
+      <button id="btnStart" class="primary" disabled>3. Start</button>
+    </div>
+    <p id="calibStatus" class="muted" role="status"></p>
+    <div id="voiceCheckResult" class="check hidden" aria-live="polite"></div>
+    <p class="muted small">Headphones are recommended, so the model voice is not picked up by the microphone.</p>
+  </section>
+
+  <!-- BACKGROUND (study only) -->
+  <section id="background" class="card hidden">
+    <h2>About you</h2>
+    <p class="muted">These answers are stored under your participant code only.</p>
+    <form id="backgroundForm"></form>
+  </section>
+
+  <!-- HOME: lesson map (free practice) -->
+  <section id="home" class="hidden">
+    <div class="card home-hero">
+      <img src="img/papagan_wave.png" alt="Papağan waving" class="papagan hero bob">
+      <div class="home-text">
+        <h2 id="homeGreeting">Welcome aboard!</h2>
+        <p id="homeSub" class="muted"></p>
+        <div id="homeStats" class="home-stats"></div>
+      </div>
+    </div>
+    <div class="card">
+      <h3>When should Papağan give you feedback?</h3>
+      <div class="seg" role="radiogroup" aria-label="Feedback timing" id="freeMode">
+        <label><input type="radio" name="freeMode" value="immediate" checked><span>Right away</span></label>
+        <label><input type="radio" name="freeMode" value="on_demand"><span>When I say “help”</span></label>
+        <label><input type="radio" name="freeMode" value="delayed"><span>At the end of the lesson</span></label>
+        <label><input type="radio" name="freeMode" value="none"><span>No feedback</span></label>
+      </div>
+    </div>
+    <div class="card">
+      <div class="row between"><h3 style="margin:0">Your lessons</h3>
+        <button id="btnWeakest">🎯 Practise my weakest sentences</button></div>
+      <ol id="lessonPath" class="path"></ol>
+    </div>
+    <div class="card">
+      <h3>Badges</h3>
+      <div id="badgeShelf" class="badges"></div>
+    </div>
+    <div class="row"><button id="btnShareHome">📣 Share my progress</button><button id="btnEndFree">End session</button></div>
+  </section>
+
+  <!-- PRACTICE -->
+  <section id="practice" class="card hidden">
+    <div class="row between">
+      <span id="blockLabel" class="pill"></span>
+      <span id="modeLabel" class="pill"></span>
+      <span id="progress" class="muted"></span>
+    </div>
+    <div class="progressbar" aria-hidden="true"><div id="progressFill"></div></div>
+    <div class="practice-main">
+      <div class="mascot-slot" id="mascotSlot"></div>
+      <div class="practice-text">
+        <p class="instr" id="modeInstr"></p>
+        <p class="target" id="target" lang="en"></p>
+        <p id="turnState" class="turn" aria-live="polite"></p>
+      </div>
+    </div>
+    <div id="envTip" class="env hidden" role="alert"></div>
+    <div class="commands" aria-label="Voice commands">
+      Say <b>“help”</b> to see feedback · <b>“listen”</b> to hear the model ·
+      <b>“next”</b> to move on · <b>“mute”</b> / <b>“unmute”</b> to switch feedback off or on ·
+      or just say the sentence again to retry.
+    </div>
+    <div class="row">
+      <button id="btnRec" class="recbtn">🎙 Start recording</button>
+      <button id="btnHelp">Help (feedback now)</button>
+      <button id="btnListen">Listen to model</button>
+      <button id="btnMute">Mute feedback</button>
+      <button id="btnNext">Next ›</button>
+    </div>
+    <p class="muted small">Keyboard backup: hold <kbd>Space</kbd> to talk, or press <kbd>R</kbd> to start / stop recording, <kbd>H</kbd> help, <kbd>L</kbd> listen, <kbd>M</kbd> mute, <kbd>N</kbd> next.</p>
+    <p id="status" role="status" aria-live="polite"></p>
+    <div id="feedback" class="feedback hidden" aria-live="polite"></div>
+  </section>
+
+  <!-- DELAYED REVIEW / BLOCK END -->
+  <section id="review" class="card hidden">
+    <h2>Review of this block</h2>
+    <div id="reviewList"></div>
+    <button id="btnToSurvey" class="primary">Continue</button>
+  </section>
+
+  <!-- LESSON SUMMARY (free practice) -->
+  <section id="summary" class="card hidden"></section>
+
+  <section id="survey" class="card hidden">
+    <h2>Quick questions about this block</h2>
+    <form id="surveyForm"></form>
+  </section>
+
+  <section id="final" class="card hidden">
+    <h2>Last questions</h2>
+    <form id="finalForm"></form>
+  </section>
+
+  <section id="done" class="card hidden">
+    <div class="setup-head">
+      <img src="img/papagan_happy.png" alt="Papağan smiling" class="papagan hero">
+      <div><h2>Thank you!</h2>
+        <p>The session is finished. Your recordings were not stored.</p></div>
+    </div>
+    <div id="doneSummary"></div>
+  </section>
+</main>
+
+<script src="prompts.js"></script>
+<script src="questionnaires.js"></script>
+<script src="motivation.js"></script>
+<script src="scoring.js"></script>
+<script src="browser-shim.js"></script>
+<script src="app.js"></script>
+<script src="sarah.karmous@sabanciuniv.edu.js"></script>
+</body>
+</html>
