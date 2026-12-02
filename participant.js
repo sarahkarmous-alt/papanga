@@ -16,11 +16,13 @@
 
   // ---- lock the setup to the study ----
   $("sessionType").value = "study";
-  $("motivationOn").checked = false;
+  // Motivation features ON in the study (team decision): Papağan, scores, stars and XP in all four blocks.
+  // Scores and stars still appear only when that block's feedback appears (never in "No feedback").
+  const MOTIVATION_IN_STUDY = true;
   $("voiceConsent").checked = false;
   [$("sessionType"), $("motivationOn"), $("voiceConsent")].forEach((el) => el.closest("label").classList.add("hidden"));
   $("sessionType").dispatchEvent(new Event("change"));
-  $("motivationOn").checked = false;
+  $("motivationOn").checked = MOTIVATION_IN_STUDY;
   $("pid").value = "";
   $("pid").placeholder = "e.g. P03";
   $("orderPreview").classList.add("hidden");
