@@ -2,7 +2,7 @@
 (() => {
   "use strict";
   const STUDY = {
-    contact: "[team email, e.g. name@sabanciuniv.edu]",   // where participants send their results file
+    contact: "sarah.karmous@sabanciuniv.edu",   // where participants send their results file
     minutes: "25–30",
   };
   const $ = (id) => document.getElementById(id);
